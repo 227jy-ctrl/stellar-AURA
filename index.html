@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 명언 ✨</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        .fade-in { animation: fadeIn 0.8s ease-out; }
+        .slide-in { animation: slideIn 0.6s ease-out; }
+        .glow { animation: glow 2s ease-in-out infinite; }
+        .float { animation: float 3s ease-in-out infinite; }
+        
+        .quote-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.8) 100%);
+            backdrop-filter: blur(10px);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const Heart = ({ className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+        );
+
+        const RefreshCw = ({ className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <polyline points="23 4 23 10 17 10"/>
+                <polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+            </svg>
+        );
+
+        const Share2 = ({ className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <circle cx="18" cy="5" r="3"/>
+                <circle cx="6" cy="12" r="3"/>
+                <circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+        );
+
+        const Bookmark = ({ className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+            </svg>
+        );
+
+        const Sparkles = ({ className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+            </svg>
+        );
+
+        const QuotesApp = () => {
+            const [currentQuote, setCurrentQuote] = useState(null);
+            const [isLiked, setIsLiked] = useState(false);
+            const [isSaved, setIsSaved] = useState(false);
+            const [category, setCategory] = useState('all');
+            const [showCategoryMenu, setShowCategoryMenu] = useState(false);
+
+            const quotes = [
+                {
+                    text: "당신이 할 수 있다고 믿든 할 수 없다고 믿든, 믿는 대로 될 것이다.",
+                    author: "헨리 포드",
+                    category: "동기부여",
+                    emoji: "💪"
+                },
+                {
+                    text: "성공은 최종적인 것이 아니며, 실패는 치명적인 것이 아니다. 중요한 것은 계속할 용기다.",
+                    author: "윈스턴 처칠",
+                    category: "성공",
+                    emoji: "🎯"
+                },
+                {
+                    text: "인생은 10%의 일어나는 일과 90%의 그것에 반응하는 방식이다.",
+                    author: "찰스 스윈돌",
+                    category: "삶",
+                    emoji: "🌟"
+                },
+                {
+                    text: "꿈을 이루는 가장 좋은 방법은 깨어나는 것이다.",
+                    author: "폴 발레리",
+                    category: "꿈",
+                    emoji: "✨"
+                },
+                {
+                    text: "행복은 목적지가 아니라 여행 방식이다.",
+                    author: "마거릿 리 런백",
+                    category: "행복",
+                    emoji: "😊"
+                },
+                {
+                    text: "변화가 두렵다면, 평생 같은 곳에 머물 것이다.",
+                    author: "익명",
+                    category: "성장",
+                    emoji: "🌱"
+                },
+                {
+                    text: "당신의 시간은 제한되어 있다. 다른 사람의 삶을 살며 낭비하지 마라.",
+                    author: "스티브 잡스",
+                    category: "삶",
+                    emoji: "⏰"
+                },
+                {
+                    text: "실패는 성공의 어머니다.",
+                    author: "토마스 에디슨",
+                    category: "실패",
+                    emoji: "💡"
+                },
+                {
+                    text: "오늘 할 수 있는 일을 내일로 미루지 마라.",
+                    author: "벤자민 프랭클린",
+                    category: "동기부여",
+                    emoji: "🚀"
+                },
+                {
+                    text: "나는 실패한 것이 아니라, 작동하지 않는 만 가지 방법을 발견했을 뿐이다.",
+                    author: "토마스 에디슨",
+                    category: "실패",
+                    emoji: "🔬"
+                },
+                {
+                    text: "당신이 하는 일을 사랑하라. 그러면 평생 단 하루도 일하지 않을 것이다.",
+                    author: "공자",
+                    category: "일",
+                    emoji: "❤️"
+                },
+                {
+                    text: "가장 어두운 밤이 가장 밝은 새벽을 만든다.",
+                    author: "빅토르 위고",
+                    category: "희망",
+                    emoji: "🌅"
+                },
+                {
+                    text: "자신의 운명을 믿는 사람은 그 운명을 창조한다.",
+                    author: "익명",
+                    category: "운명",
+                    emoji: "🎲"
+                },
+                {
+                    text: "작은 진보라도 여전히 진보다.",
+                    author: "익명",
+                    category: "성장",
+                    emoji: "📈"
+                },
+                {
+                    text: "긍정적인 생각이 긍정적인 결과를 만든다.",
+                    author: "익명",
+                    category: "긍정",
+                    emoji: "☀️"
+                },
+                {
+                    text: "당신은 당신이 생각하는 것보다 훨씬 강하다.",
+                    author: "익명",
+                    category: "힘",
+                    emoji: "🦁"
+                },
+                {
+                    text: "모든 순간이 새로운 시작이다.",
+                    author: "익명",
+                    category: "희망",
+                    emoji: "🌈"
+                },
+                {
+                    text: "어제를 뒤돌아보지 말고, 내일을 두려워하지 말고, 오늘에 집중하라.",
+                    author: "익명",
+                    category: "현재",
+                    emoji: "🎯"
+                },
+                {
+                    text: "당신의 유일한 한계는 당신의 마음이다.",
+                    author: "익명",
+                    category: "동기부여",
+                    emoji: "🧠"
+                },
+                {
+                    text: "불가능이란 아무것도 하지 않는 자의 변명이다.",
+                    author: "무함마드 알리",
+                    category: "도전",
+                    emoji: "🥊"
+                },
+                {
+                    text: "행동하지 않으면 아무것도 바뀌지 않는다.",
+                    author: "익명",
+                    category: "행동",
+                    emoji: "⚡"
+                },
+                {
+                    text: "당신이 원하는 삶은 당신의 안전지대 밖에 있다.",
+                    author: "익명",
+                    category: "성장",
+                    emoji: "🌍"
+                },
+                {
+                    text: "완벽하게 준비될 때까지 기다린다면 영원히 기다리게 될 것이다.",
+                    author: "익명",
+                    category: "행동",
+                    emoji: "⏳"
+                },
+                {
+                    text: "당신의 태도가 당신의 방향을 결정한다.",
+                    author: "익명",
+                    category: "태도",
+                    emoji: "🧭"
+                },
+                {
+                    text: "힘든 시기는 지나가지만, 강한 사람은 남는다.",
+                    author: "익명",
+                    category: "힘",
+                    emoji: "💎"
+                },
+                {
+                    text: "당신은 당신이 믿는 만큼 성장할 수 있다.",
+                    author: "익명",
+                    category: "성장",
+                    emoji: "🌳"
+                },
+                {
+                    text: "매일 조금씩 나아지는 것이 큰 성공으로 이어진다.",
+                    author: "익명",
+                    category: "성공",
+                    emoji: "🏆"
+                },
+                {
+                    text: "당신의 현재는 과거의 선택이 만들었고, 미래는 지금의 선택이 만든다.",
+                    author: "익명",
+                    category: "선택",
+                    emoji: "🔮"
+                },
+                {
+                    text: "포기하지 않는 한 실패는 없다.",
+                    author: "익명",
+                    category: "인내",
+                    emoji: "🎪"
+                },
+                {
+                    text: "당신의 잠재력은 무한하다. 단지 믿기만 하면 된다.",
+                    author: "익명",
+                    category: "잠재력",
+                    emoji: "♾️"
+                }
+            ];
+
+            const categories = ['전체', '동기부여', '성공', '삶', '행복', '성장', '희망', '힘'];
+
+            useEffect(() => {
+                getRandomQuote();
+            }, []);
+
+            const getRandomQuote = () => {
+                let filteredQuotes = quotes;
+                if (category !== 'all') {
+                    filteredQuotes = quotes.filter(q => q.category === category);
+                }
+                const randomIndex = Math.floor(Math.random() * filteredQuotes.length);
+                setCurrentQuote(filteredQuotes[randomIndex]);
+                setIsLiked(false);
+                setIsSaved(false);
+            };
+
+            const handleLike = () => {
+                setIsLiked(!isLiked);
+            };
+
+            const handleSave = () => {
+                setIsSaved(!isSaved);
+                if (!isSaved) {
+                    // 저장 로직 (로컬 스토리지 등)
+                    alert('명언이 저장되었습니다! 📚');
+                }
+            };
+
+            const handleShare = () => {
+                if (navigator.share && currentQuote) {
+                    navigator.share({
+                        title: '오늘의 명언',
+                        text: `"${currentQuote.text}"\n\n- ${currentQuote.author}`,
+                    }).catch(() => {});
+                } else {
+                    alert('이 명언을 친구들과 공유해보세요! ✨');
+                }
+            };
+
+            const handleCategoryChange = (cat) => {
+                setCategory(cat === '전체' ? 'all' : cat);
+                setShowCategoryMenu(false);
+                setTimeout(getRandomQuote, 100);
+            };
+
+            if (!currentQuote) return null;
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-purple-100 via-pink-100 to-blue-100 p-6 relative overflow-hidden">
+                    {/* Background Decorations */}
+                    <div className="absolute top-20 left-10 text-purple-200 opacity-20 float">
+                        <Sparkles className="w-20 h-20" />
+                    </div>
+                    <div className="absolute bottom-20 right-10 text-pink-200 opacity-20 float" style={{animationDelay: '1s'}}>
+                        <Sparkles className="w-24 h-24" />
+                    </div>
+                    <div className="absolute top-40 right-20 text-blue-200 opacity-20 float" style={{animationDelay: '2s'}}>
+                        <Heart className="w-16 h-16" />
+                    </div>
+
+                    <div className="max-w-3xl mx-auto">
+                        {/* Header */}
+                        <div className="text-center mb-8 pt-8 fade-in">
+                            <div className="text-6xl mb-4 float">✨</div>
+                            <h1 className="text-5xl font-bold gradient-text mb-3">
+                                오늘의 명언
+                            </h1>
+                            <p className="text-gray-600 text-lg">당신을 위한 긍정 에너지</p>
+                        </div>
+
+                        {/* Category Filter */}
+                        <div className="mb-6 text-center fade-in">
+                            <button
+                                onClick={() => setShowCategoryMenu(!showCategoryMenu)}
+                                className="bg-white px-6 py-2 rounded-full shadow-md hover:shadow-lg transition-all text-gray-700 font-medium"
+                            >
+                                📂 {category === 'all' ? '전체' : category} ▼
+                            </button>
+                            
+                            {showCategoryMenu && (
+                                <div className="mt-3 bg-white rounded-2xl shadow-xl p-4 inline-block slide-in">
+                                    <div className="flex flex-wrap gap-2 justify-center">
+                                        {categories.map((cat) => (
+                                            <button
+                                                key={cat}
+                                                onClick={() => handleCategoryChange(cat)}
+                                                className={`px-4 py-2 rounded-full font-medium transition-all ${
+                                                    (category === 'all' && cat === '전체') || category === cat
+                                                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                                }`}
+                                            >
+                                                {cat}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Quote Card */}
+                        <div className="quote-card rounded-3xl shadow-2xl p-10 mb-6 glow fade-in">
+                            <div className="text-center mb-8">
+                                <div className="text-7xl mb-6">{currentQuote.emoji}</div>
+                                <div className="text-gray-400 text-6xl mb-4">"</div>
+                                <p className="text-2xl md:text-3xl font-medium text-gray-800 leading-relaxed mb-6">
+                                    {currentQuote.text}
+                                </p>
+                                <div className="text-gray-400 text-6xl mb-4">"</div>
+                                <p className="text-xl text-gray-600 font-semibold">
+                                    - {currentQuote.author}
+                                </p>
+                            </div>
+
+                            {/* Category Badge */}
+                            <div className="flex justify-center mb-6">
+                                <span className="bg-gradient-to-r from-purple-200 to-pink-200 px-5 py-2 rounded-full text-purple-800 font-semibold text-sm">
+                                    #{currentQuote.category}
+                                </span>
+                            </div>
+
+                            {/* Action Buttons */}
+                            <div className="flex justify-center gap-3 mb-4">
+                                <button
+                                    onClick={handleLike}
+                                    className={`p-4 rounded-full transition-all transform hover:scale-110 ${
+                                        isLiked 
+                                            ? 'bg-red-500 text-white' 
+                                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                    }`}
+                                    title="좋아요"
+                                >
+                                    <Heart className={isLiked ? 'fill-current' : ''} />
+                                </button>
+                                <button
+                                    onClick={handleSave}
+                                    className={`p-4 rounded-full transition-all transform hover:scale-110 ${
+                                        isSaved 
+                                            ? 'bg-blue-500 text-white' 
+                                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                    }`}
+                                    title="저장"
+                                >
+                                    <Bookmark className={isSaved ? 'fill-current' : ''} />
+                                </button>
+                                <button
+                                    onClick={handleShare}
+                                    className="p-4 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-all transform hover:scale-110"
+                                    title="공유"
+                                >
+                                    <Share2 />
+                                </button>
+                            </div>
+
+                            {/* New Quote Button */}
+                            <div className="flex justify-center">
+                                <button
+                                    onClick={getRandomQuote}
+                                    className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8 py-4 rounded-full font-bold text-lg shadow-lg hover:shadow-xl transform hover:scale-105 transition-all inline-flex items-center"
+                                >
+                                    <RefreshCw className="mr-2" />
+                                    새로운 명언
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Daily Affirmation Section */}
+                        <div className="bg-white bg-opacity-80 rounded-2xl shadow-lg p-6 mb-6 fade-in">
+                            <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center justify-center">
+                                <Sparkles className="mr-2 text-yellow-500" />
+                                오늘의 긍정 확언
+                            </h3>
+                            <div className="grid md:grid-cols-3 gap-4">
+                                <div className="bg-gradient-to-br from-pink-100 to-rose-100 rounded-xl p-4 text-center">
+                                    <div className="text-3xl mb-2">💖</div>
+                                    <p className="text-sm text-gray-700 font-medium">나는 사랑받을 자격이 있다</p>
+                                </div>
+                                <div className="bg-gradient-to-br from-blue-100 to-cyan-100 rounded-xl p-4 text-center">
+                                    <div className="text-3xl mb-2">🌟</div>
+                                    <p className="text-sm text-gray-700 font-medium">나는 충분히 훌륭하다</p>
+                                </div>
+                                <div className="bg-gradient-to-br from-purple-100 to-violet-100 rounded-xl p-4 text-center">
+                                    <div className="text-3xl mb-2">✨</div>
+                                    <p className="text-sm text-gray-700 font-medium">나는 할 수 있다</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Footer */}
+                        <div className="text-center text-gray-500 text-sm mt-8">
+                            <p>💫 매일 긍정의 힘을 느껴보세요 💫</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<QuotesApp />);
+    </script>
+</body>
+</html>
